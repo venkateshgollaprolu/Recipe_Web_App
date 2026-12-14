@@ -1,7 +1,7 @@
 
 /* =========================================
    RECIPE FINDER - JAVASCRIPT
-   Stage 08: Category Filtering
+   Stage 09: Cuisine Filtering
    ========================================= */
 
 // ---------- 1. API CONFIGURATION ----------
@@ -17,6 +17,7 @@ const resultsMessage = document.getElementById("results-message");
 const recipeGrid = document.getElementById("recipe-grid");
 
 const categoryList = document.getElementById("category-list");
+const cuisineSelect = document.getElementById("cuisine-select");
 
 const recipeModal = document.getElementById("recipe-modal");
 const modalClose = document.getElementById("modal-close");
@@ -39,6 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
         !resultsMessage ||
         !recipeGrid ||
         !categoryList ||
+        !cuisineSelect ||
         !recipeModal ||
         !modalClose ||
         !recipeDetails
@@ -48,11 +50,13 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     resultsMessage.textContent =
-        "Discover delicious recipes. Enter a recipe name to get started!";
+        "Discover delicious recipes. Search or explore by category and cuisine!";
 
     searchForm.addEventListener("submit", handleSearch);
 
     categoryList.addEventListener("click", handleCategoryClick);
+
+    cuisineSelect.addEventListener("change", handleCuisineChange);
 
     recipeGrid.addEventListener("click", handleRecipeCardClick);
 
@@ -73,14 +77,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // Load categories and cuisines.
     loadCategories();
+    loadCuisines();
 
     console.log("Recipe Finder initialized successfully.");
 
 });
 
 
-// ---------- 5. LOAD CATEGORIES FROM API ----------
+// ---------- 5. LOAD CATEGORIES ----------
 
 async function loadCategories() {
 
@@ -112,7 +118,7 @@ async function loadCategories() {
 
         categoryList.innerHTML = `
             <p class="error-message">
-                Unable to load categories. Please refresh the page.
+                Unable to load categories.
             </p>
         `;
 
@@ -167,34 +173,30 @@ async function handleCategoryClick(event) {
 
     const selectedCategory = button.dataset.category;
 
-    // Update selected category appearance.
     categoryList.querySelectorAll("button").forEach(item => {
         item.classList.remove("active");
     });
 
     button.classList.add("active");
 
-    // Reset the search input.
     searchInput.value = "";
+    cuisineSelect.value = "";
 
     if (selectedCategory === "all") {
 
+        cancelCurrentRequest();
+
+        recipesData = [];
+
         resultsMessage.textContent =
-            "Showing all available categories. Search for a recipe to get started.";
+            "Choose a category, cuisine or search for a recipe.";
 
         recipeGrid.innerHTML = `
             <div class="empty-state">
                 <h3>Explore Delicious Recipes</h3>
-                <p>Choose a category or search for your favorite recipe.</p>
+                <p>Choose a category or cuisine to get started.</p>
             </div>
         `;
-
-        recipesData = [];
-
-        if (currentRequestController) {
-            currentRequestController.abort();
-            currentRequestController = null;
-        }
 
         return;
     }
@@ -204,35 +206,36 @@ async function handleCategoryClick(event) {
 }
 
 
-// ---------- 8. FILTER RECIPES BY CATEGORY ----------
+// ---------- 8. FILTER BY CATEGORY ----------
 
 async function filterByCategory(category) {
-
-    if (currentRequestController) {
-        currentRequestController.abort();
-    }
-
-    const controller = new AbortController();
-    currentRequestController = controller;
-
-    resultsMessage.textContent =
-        `Loading ${category} recipes...`;
-
-    recipeGrid.innerHTML = `
-        <div class="loading">
-            <h3>Finding ${category} Recipes...</h3>
-            <p>Please wait.</p>
-        </div>
-    `;
 
     const requestURL =
         `${API_BASE_URL}/filter.php?c=${encodeURIComponent(category)}`;
 
+    await fetchAndDisplayRecipes(
+        requestURL,
+        `Loading ${category} recipes...`,
+        `Found {count} ${category} recipes.`,
+        `No recipes found in ${category}.`
+    );
+
+}
+
+
+// ---------- 9. LOAD CUISINES FROM API ----------
+
+async function loadCuisines() {
+
+    cuisineSelect.innerHTML = `
+        <option value="">Loading cuisines...</option>
+    `;
+
     try {
 
-        const response = await fetch(requestURL, {
-            signal: controller.signal
-        });
+        const response = await fetch(
+            `${API_BASE_URL}/list.php?a=list`
+        );
 
         if (!response.ok) {
             throw new Error(`HTTP Error: ${response.status}`);
@@ -240,111 +243,110 @@ async function filterByCategory(category) {
 
         const data = await response.json();
 
-        if (!data || !("meals" in data)) {
-            throw new Error("Invalid category response.");
+        if (!Array.isArray(data.meals)) {
+            throw new Error("Invalid cuisine response.");
         }
 
-        recipesData = Array.isArray(data.meals) ? data.meals : [];
-
-        if (recipesData.length > 0) {
-
-            resultsMessage.textContent =
-                `Found ${recipesData.length} ${category} recipes.`;
-
-            displayRecipes(recipesData);
-
-        } else {
-
-            resultsMessage.textContent =
-                `No recipes found in ${category}.`;
-
-            recipeGrid.innerHTML = `
-                <div class="empty-state">
-                    <h3>No Recipes Found</h3>
-                    <p>Try selecting another category.</p>
-                </div>
-            `;
-
-        }
+        displayCuisines(data.meals);
 
     } catch (error) {
 
-        if (error.name === "AbortError") {
-            return;
-        }
+        console.error("Cuisine Loading Error:", error);
 
-        console.error("Category Filter Error:", error);
-
-        resultsMessage.textContent =
-            "Unable to load category recipes.";
-
-        recipeGrid.innerHTML = `
-            <div class="error-message">
-                <h3>Something Went Wrong!</h3>
-                <p>Please try selecting the category again.</p>
-            </div>
+        cuisineSelect.innerHTML = `
+            <option value="">Unable to load cuisines</option>
         `;
-
-    } finally {
-
-        if (currentRequestController === controller) {
-            currentRequestController = null;
-        }
 
     }
 
 }
 
 
-// ---------- 9. HANDLE RECIPE SEARCH ----------
+// ---------- 10. DISPLAY CUISINE OPTIONS ----------
 
-async function handleSearch(event) {
+function displayCuisines(cuisines) {
 
-    event.preventDefault();
+    const options = cuisines.map(cuisine => {
 
-    const searchTerm = searchInput.value.trim();
+        const area = escapeHTML(cuisine.strArea);
 
-    if (!searchTerm) {
-        resultsMessage.textContent =
-            "Please enter a recipe name to search.";
+        return `
+            <option value="${area}">
+                ${area}
+            </option>
+        `;
 
-        searchInput.focus();
+    }).join("");
+
+    cuisineSelect.innerHTML = `
+        <option value="">Select a Cuisine</option>
+        ${options}
+    `;
+
+}
+
+
+// ---------- 11. HANDLE CUISINE SELECTION ----------
+
+async function handleCuisineChange() {
+
+    const selectedCuisine = cuisineSelect.value;
+
+    if (!selectedCuisine) {
         return;
     }
 
-    // Clear selected category styling.
+    // Remove active category selection.
     categoryList.querySelectorAll("button").forEach(button => {
         button.classList.remove("active");
     });
 
-    await searchRecipes(searchTerm);
+    searchInput.value = "";
+
+    await filterByCuisine(selectedCuisine);
 
 }
 
 
-// ---------- 10. SEARCH RECIPES BY NAME ----------
+// ---------- 12. FILTER RECIPES BY CUISINE ----------
 
-async function searchRecipes(searchTerm) {
+async function filterByCuisine(cuisine) {
 
-    if (currentRequestController) {
-        currentRequestController.abort();
-    }
+    const requestURL =
+        `${API_BASE_URL}/filter.php?a=${encodeURIComponent(cuisine)}`;
+
+    await fetchAndDisplayRecipes(
+        requestURL,
+        `Finding ${cuisine} recipes...`,
+        `Found {count} ${cuisine} recipes.`,
+        `No recipes found for ${cuisine} cuisine.`
+    );
+
+}
+
+
+// ---------- 13. SHARED API FETCH FUNCTION ----------
+
+async function fetchAndDisplayRecipes(
+    requestURL,
+    loadingMessage,
+    successMessage,
+    emptyMessage
+) {
+
+    cancelCurrentRequest();
 
     const controller = new AbortController();
     currentRequestController = controller;
 
-    resultsMessage.textContent =
-        `Searching for "${searchTerm}"...`;
+    resultsMessage.textContent = loadingMessage;
 
     recipeGrid.innerHTML = `
         <div class="loading">
             <h3>Finding Recipes...</h3>
-            <p>Please wait.</p>
+            <p>Please wait while we retrieve the recipes.</p>
         </div>
     `;
-
-    const requestURL =
-        `${API_BASE_URL}/search.php?s=${encodeURIComponent(searchTerm)}`;
 
     try {
 
@@ -359,7 +361,7 @@ async function searchRecipes(searchTerm) {
         const data = await response.json();
 
         if (!data || !("meals" in data)) {
-            throw new Error("Invalid search response.");
+            throw new Error("Invalid API response.");
         }
 
         recipesData = Array.isArray(data.meals) ? data.meals : [];
@@ -367,23 +369,24 @@ async function searchRecipes(searchTerm) {
         if (recipesData.length > 0) {
 
             resultsMessage.textContent =
-                `Found ${recipesData.length} recipe(s) for "${searchTerm}".`;
+                successMessage.replace("{count}", recipesData.length);
 
             displayRecipes(recipesData);
 
         } else {
 
-            resultsMessage.textContent =
-                `No recipes found for "${searchTerm}".`;
+            resultsMessage.textContent = emptyMessage;
 
             recipeGrid.innerHTML = `
                 <div class="empty-state">
                     <h3>No Recipes Found</h3>
-                    <p>Try another recipe name.</p>
+                    <p>Try another category or cuisine.</p>
                 </div>
             `;
 
         }
+
+        console.log("Recipes retrieved:", recipesData);
 
     } catch (error) {
 
@@ -391,7 +394,7 @@ async function searchRecipes(searchTerm) {
             return;
         }
 
-        console.error("Recipe Search Error:", error);
+        console.error("Recipe API Error:", error);
 
         recipesData = [];
 
@@ -401,7 +404,7 @@ async function searchRecipes(searchTerm) {
         recipeGrid.innerHTML = `
             <div class="error-message">
                 <h3>Something Went Wrong!</h3>
-                <p>Check your internet connection.</p>
+                <p>Check your internet connection and try again.</p>
             </div>
         `;
 
@@ -416,7 +419,56 @@ async function searchRecipes(searchTerm) {
 }
 
 
-// ---------- 11. DISPLAY RECIPE CARDS ----------
+// ---------- 14. CANCEL PREVIOUS REQUEST ----------
+
+function cancelCurrentRequest() {
+
+    if (currentRequestController) {
+        currentRequestController.abort();
+        currentRequestController = null;
+    }
+
+}
+
+
+// ---------- 15. HANDLE RECIPE SEARCH ----------
+
+async function handleSearch(event) {
+
+    event.preventDefault();
+
+    const searchTerm = searchInput.value.trim();
+
+    if (!searchTerm) {
+
+        resultsMessage.textContent =
+            "Please enter a recipe name to search.";
+
+        searchInput.focus();
+        return;
+
+    }
+
+    categoryList.querySelectorAll("button").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    cuisineSelect.value = "";
+
+    const requestURL =
+        `${API_BASE_URL}/search.php?s=${encodeURIComponent(searchTerm)}`;
+
+    await fetchAndDisplayRecipes(
+        requestURL,
+        `Searching for "${searchTerm}"...`,
+        `Found {count} recipe(s) for "${searchTerm}".`,
+        `No recipes found for "${searchTerm}".`
+    );
+
+}
+
+
+// ---------- 16. DISPLAY RECIPE CARDS ----------
 
 function displayRecipes(recipes) {
 
@@ -492,7 +544,7 @@ function displayRecipes(recipes) {
 }
 
 
-// ---------- 12. HANDLE RECIPE CARD BUTTONS ----------
+// ---------- 17. HANDLE RECIPE CARD BUTTONS ----------
 
 function handleRecipeCardClick(event) {
 
@@ -517,7 +569,7 @@ function handleRecipeCardClick(event) {
 }
 
 
-// ---------- 13. FETCH FULL RECIPE DETAILS ----------
+// ---------- 18. FETCH FULL RECIPE DETAILS ----------
 
 async function openRecipeDetails(recipeId) {
 
@@ -556,7 +608,7 @@ async function openRecipeDetails(recipeId) {
         recipeDetails.innerHTML = `
             <div class="error-message">
                 <h3>Unable to Load Recipe</h3>
-                <p>Please close the window and try again.</p>
+                <p>Please try again.</p>
             </div>
         `;
 
@@ -565,7 +617,7 @@ async function openRecipeDetails(recipeId) {
 }
 
 
-// ---------- 14. DISPLAY FULL RECIPE DETAILS ----------
+// ---------- 19. DISPLAY FULL RECIPE DETAILS ----------
 
 function displayRecipeDetails(recipe) {
 
@@ -680,7 +732,7 @@ function displayRecipeDetails(recipe) {
 }
 
 
-// ---------- 15. CLOSE RECIPE MODAL ----------
+// ---------- 20. CLOSE RECIPE MODAL ----------
 
 function closeRecipeModal() {
 
@@ -690,7 +742,7 @@ function closeRecipeModal() {
 }
 
 
-// ---------- 16. VALIDATE IMAGE URL ----------
+// ---------- 21. VALIDATE IMAGE URL ----------
 
 function getSafeImageURL(imageURL) {
 
@@ -714,7 +766,7 @@ function getSafeImageURL(imageURL) {
 }
 
 
-// ---------- 17. VALIDATE EXTERNAL URL ----------
+// ---------- 22. VALIDATE EXTERNAL URL ----------
 
 function getSafeExternalURL(link) {
 
@@ -739,7 +791,7 @@ function getSafeExternalURL(link) {
 }
 
 
-// ---------- 18. HTML SECURITY HELPER ----------
+// ---------- 23. HTML SECURITY HELPER ----------
 
 function escapeHTML(value) {
 
@@ -760,4 +812,4 @@ function escapeHTML(value) {
 }
 
 
-console.log("Recipe Finder: Category filtering initialized.");
+console.log("Recipe Finder: Cuisine filtering initialized.");
