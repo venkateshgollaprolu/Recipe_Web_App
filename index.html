@@ -3,157 +3,332 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Discover delicious recipes from around the world with Recipe Finder.">
-    <title>Recipe Finder | Discover Delicious Meals</title>
 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="description"
+        content="Discover delicious recipes from around the world. Search recipes, explore cuisines, and save your favorite meals with Recipe Finder."
+    >
+
+    <meta name="theme-color" content="#247a50">
+
+    <title>Recipe Finder | Discover Delicious Recipes</title>
+
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Main Stylesheet -->
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- Header -->
-    <header class="header">
-        <nav class="navbar">
-            <a href="#" class="logo">
-                <span>🍳</span> Recipe Finder
+    <!-- ================= HEADER / NAVBAR ================= -->
+
+    <header id="header">
+        <nav id="navbar" aria-label="Main navigation">
+
+            <a href="#home" id="logo">
+                🍳 Recipe Finder
             </a>
 
-            <div class="nav-links">
-                <a href="#home">Home</a>
-                <a href="#recipes">Explore Recipes</a>
-                <a href="#favorites">Favorites</a>
-            </div>
+            <ul class="nav-links">
+                <li>
+                    <a href="#home">Home</a>
+                </li>
+
+                <li>
+                    <a href="#recipes">Explore Recipes</a>
+                </li>
+
+                <li>
+                    <a href="#favorites">Favorites</a>
+                </li>
+            </ul>
+
         </nav>
     </header>
 
+
+    <!-- ================= HERO SECTION ================= -->
+
     <main>
 
-        <!-- Hero Section -->
-        <section class="hero" id="home">
+        <section id="home" class="hero-section">
+
             <div class="hero-content">
-                <span class="hero-tag">DISCOVER • COOK • ENJOY</span>
+
+                <span class="hero-tag">
+                    🍽️ Discover • Cook • Enjoy
+                </span>
 
                 <h1>
-                    Discover Your Next
+                    Find Your Next
                     <span>Favorite Recipe</span>
                 </h1>
 
                 <p>
-                    Explore delicious meals, discover new cuisines,
-                    and find inspiration for your next cooking adventure.
+                    Explore delicious recipes from around the world.
+                    Find inspiration, discover new cuisines, and
+                    make every meal special.
                 </p>
 
-                <form class="search-form" id="search-form">
+
+                <!-- Recipe Search Form -->
+
+                <form id="search-form">
+
+                    <label for="search-input" class="sr-only">
+                        Search recipes
+                    </label>
+
                     <input
-                        type="text"
+                        type="search"
                         id="search-input"
-                        placeholder="Search recipes... (e.g. Pasta, Chicken)"
-                        aria-label="Search recipes"
+                        placeholder="Search recipes... e.g. Chicken, Pasta, Pizza"
+                        autocomplete="off"
                         required
                     >
 
                     <button type="submit" id="search-btn">
                         🔍 Search
                     </button>
+
                 </form>
 
-                <button class="random-btn" id="random-btn" type="button">
-                    🎲 Surprise Me With a Random Recipe
-                </button>
-            </div>
-        </section>
 
-        <!-- Categories -->
-        <section class="categories section-container" id="categories">
-            <div class="section-heading">
-                <span class="section-tag">EXPLORE</span>
-                <h2>Browse Categories</h2>
-                <p>Find meals based on your favorite food categories.</p>
-            </div>
+                <!-- Random Recipe Button -->
 
-            <div class="category-list" id="category-list">
-                <p class="loading-message">Categories will appear here...</p>
-            </div>
-        </section>
-
-        <!-- Cuisine Filter -->
-        <section class="cuisine-section section-container">
-            <div class="section-heading">
-                <span class="section-tag">GLOBAL FLAVORS</span>
-                <h2>Explore Cuisines</h2>
-            </div>
-
-            <select id="cuisine-select" aria-label="Select cuisine">
-                <option value="">All Cuisines</option>
-            </select>
-        </section>
-
-        <!-- Recipes -->
-        <section class="recipes-section section-container" id="recipes">
-            <div class="section-heading">
-                <span class="section-tag">FRESH IDEAS</span>
-                <h2 id="recipes-heading">Explore Recipes</h2>
-                <p id="results-message">
-                    Discover something delicious today.
-                </p>
-            </div>
-
-            <div class="recipe-grid" id="recipe-grid">
-                <p class="empty-message">
-                    Search for a recipe to get started!
-                </p>
-            </div>
-        </section>
-
-        <!-- Favorites -->
-        <section class="favorites-section section-container" id="favorites">
-            <div class="section-heading">
-                <span class="section-tag">YOUR COLLECTION</span>
-                <h2>❤️ Favorite Recipes</h2>
-                <p>Your saved recipes will appear here.</p>
-            </div>
-
-            <div class="recipe-grid" id="favorites-grid">
-                <p class="empty-message">
-                    You haven't saved any favorite recipes yet.
-                </p>
-            </div>
-        </section>
-
-        <!-- Recipe Details Modal -->
-        <div class="modal" id="recipe-modal" aria-hidden="true">
-            <div class="modal-content">
-                <button
-                    class="modal-close"
-                    id="modal-close"
-                    type="button"
-                    aria-label="Close recipe details"
-                >
-                    &times;
+                <button type="button" id="random-btn">
+                    🎲 Surprise Me
                 </button>
 
-                <div id="recipe-details">
-                    <!-- Dynamic recipe details -->
-                </div>
             </div>
-        </div>
+
+        </section>
+
+
+        <!-- ================= CATEGORIES SECTION ================= -->
+
+        <section id="categories" class="section-container">
+
+            <div class="section-heading">
+
+                <span class="section-tag">
+                    Explore by Category
+                </span>
+
+                <h2>
+                    What Would You Like to Cook?
+                </h2>
+
+                <p>
+                    Choose a food category and discover recipes
+                    that match your taste.
+                </p>
+
+            </div>
+
+            <div
+                id="category-list"
+                class="category-list"
+                aria-label="Recipe categories"
+            >
+                <!-- Categories are loaded dynamically using JavaScript -->
+            </div>
+
+        </section>
+
+
+        <!-- ================= CUISINE SECTION ================= -->
+
+        <section id="cuisines" class="section-container">
+
+            <div class="section-heading">
+
+                <span class="section-tag">
+                    Explore Global Flavors
+                </span>
+
+                <h2>
+                    Discover Recipes by Cuisine
+                </h2>
+
+                <p>
+                    Explore delicious dishes from different
+                    countries and cultures.
+                </p>
+
+            </div>
+
+            <div class="cuisine-filter">
+
+                <label for="cuisine-select">
+                    Select Cuisine:
+                </label>
+
+                <select id="cuisine-select">
+                    <option value="">
+                        Choose a Cuisine
+                    </option>
+                </select>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= RECIPES SECTION ================= -->
+
+        <section id="recipes" class="section-container">
+
+            <div class="section-heading">
+
+                <span class="section-tag">
+                    Fresh Food Inspiration
+                </span>
+
+                <h2 id="recipes-heading">
+                    Explore Delicious Recipes
+                </h2>
+
+                <p id="results-message" aria-live="polite">
+                    Search for a recipe or explore the available categories.
+                </p>
+
+            </div>
+
+
+            <!-- Dynamic Recipe Cards -->
+
+            <div
+                id="recipe-grid"
+                class="recipe-grid"
+                aria-live="polite"
+            >
+                <!-- Recipe cards are displayed dynamically using JavaScript -->
+            </div>
+
+        </section>
+
+
+        <!-- ================= FAVORITES SECTION ================= -->
+
+        <section id="favorites" class="section-container">
+
+            <div class="section-heading">
+
+                <span class="section-tag">
+                    Your Personal Collection
+                </span>
+
+                <h2>
+                    ❤️ Your Favorite Recipes
+                </h2>
+
+                <p>
+                    Keep your favorite meals in one place
+                    and access them whenever you want.
+                </p>
+
+            </div>
+
+
+            <!-- Favorite Recipe Cards -->
+
+            <div
+                id="favorites-grid"
+                class="recipe-grid"
+                aria-live="polite"
+            >
+                <!-- Favorite recipes are loaded from Local Storage -->
+            </div>
+
+        </section>
 
     </main>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <p>
-            Made with ❤️ using HTML, CSS, JavaScript and TheMealDB API.
-        </p>
-        <p>© 2026 Recipe Finder. All rights reserved.</p>
+
+    <!-- ================= RECIPE DETAILS MODAL ================= -->
+
+    <div
+        id="recipe-modal"
+        class="recipe-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="recipe-modal-title"
+        aria-hidden="true"
+    >
+
+        <div class="modal-content">
+
+            <!-- Modal Close Button -->
+
+            <button
+                type="button"
+                id="modal-close"
+                aria-label="Close recipe details"
+            >
+                &times;
+            </button>
+
+
+            <!-- Dynamic Recipe Details -->
+
+            <div id="recipe-details">
+
+                <!--
+                    JavaScript inserts:
+                    - Recipe image
+                    - Recipe title
+                    - Category and cuisine
+                    - Ingredients and measurements
+                    - Cooking instructions
+                    - Add / Remove Favorite button
+                    - Source and YouTube links
+                -->
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer id="footer">
+
+        <div class="footer-content">
+
+            <h3>
+                🍳 Recipe Finder
+            </h3>
+
+            <p>
+                Discover new flavors. Explore new cuisines.
+                Make cooking enjoyable.
+            </p>
+
+            <p class="copyright">
+                &copy; <span id="current-year">2026</span>
+                Recipe Finder. All Rights Reserved.
+            </p>
+
+        </div>
+
     </footer>
 
-    <!-- JavaScript files will be added in the correct order -->
+
+    <!-- ================= JAVASCRIPT ================= -->
+
     <script src="script.js"></script>
 
 </body>
