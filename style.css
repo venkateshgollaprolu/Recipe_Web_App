@@ -648,3 +648,24 @@ footer p {
         padding: 14px;
     }
 }
+
+/* ---------- RECIPE CARD ACTIONS ---------- */
+
+.recipe-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.recipe-card-actions button {
+    margin: 0;
+}
+
+.recipe-card .view-recipe-btn {
+    flex: 1;
+}
+
+.recipe-card .favorite-btn {
+    flex: 1;
+}
