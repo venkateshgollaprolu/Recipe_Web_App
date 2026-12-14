@@ -669,3 +669,134 @@ footer p {
 .recipe-card .favorite-btn {
     flex: 1;
 }
+
+/* =========================================
+   STAGE 07 - RECIPE DETAILS MODAL
+   ========================================= */
+
+.recipe-detail-content {
+    padding: 5px 0 15px;
+}
+
+.detail-image {
+    width: 100%;
+    max-height: 330px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+
+.recipe-detail-content > h2 {
+    color: var(--primary-dark);
+    font-size: 27px;
+    margin: 15px 0;
+}
+
+.recipe-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.recipe-meta span {
+    padding: 7px 13px;
+    border-radius: 20px;
+    background: #eaf3ec;
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.detail-section {
+    margin: 25px 0;
+}
+
+.detail-section h3 {
+    color: var(--primary-dark);
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+.ingredient-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding-left: 20px;
+}
+
+.ingredient-list li {
+    padding: 9px 5px;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.ingredient-list li strong {
+    color: var(--primary);
+    margin-right: 5px;
+}
+
+.instructions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.instruction-step {
+    padding: 13px 15px;
+    border-left: 3px solid var(--secondary);
+    border-radius: 5px;
+    background: #fffaf2;
+    color: var(--text-light);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.instruction-step strong {
+    color: var(--primary-dark);
+}
+
+.recipe-external-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.recipe-external-links a {
+    display: inline-block;
+    padding: 11px 17px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.recipe-external-links a:hover {
+    background: var(--primary-dark);
+}
+
+@media (max-width: 600px) {
+
+    .ingredient-list {
+        grid-template-columns: 1fr;
+    }
+
+    .recipe-detail-content > h2 {
+        font-size: 22px;
+    }
+
+    .detail-section h3 {
+        font-size: 17px;
+    }
+
+    .recipe-external-links {
+        flex-direction: column;
+    }
+
+    .recipe-external-links a {
+        text-align: center;
+    }
+
+}
