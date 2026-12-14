@@ -1,7 +1,7 @@
 
 /* =========================================
    RECIPE FINDER - JAVASCRIPT
-   Stage 05: TheMealDB API Integration
+   Stage 06: Dynamic Recipe Cards
    ========================================= */
 
 // ---------- 1. API CONFIGURATION ----------
@@ -37,6 +37,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     searchForm.addEventListener("submit", handleSearch);
 
+    recipeGrid.addEventListener("click", handleRecipeCardClick);
+
     console.log("Recipe Finder initialized successfully.");
 
 });
@@ -67,16 +69,13 @@ async function handleSearch(event) {
 
 async function searchRecipes(searchTerm) {
 
-    // Cancel an earlier search if it is still running.
     if (currentRequestController) {
         currentRequestController.abort();
     }
 
-    currentRequestController = new AbortController();
+    const controller = new AbortController();
+    currentRequestController = controller;
 
-    const signal = currentRequestController.signal;
-
-    // Display loading feedback.
     resultsMessage.textContent =
         `Searching recipes for "${searchTerm}"...`;
 
@@ -87,53 +86,38 @@ async function searchRecipes(searchTerm) {
         </div>
     `;
 
-    // Encode the search term safely for the URL.
     const requestURL =
         `${API_BASE_URL}/search.php?s=${encodeURIComponent(searchTerm)}`;
 
     try {
 
-        // Send HTTP GET request.
-        const response = await fetch(requestURL, { signal });
+        const response = await fetch(requestURL, {
+            signal: controller.signal
+        });
 
-        // Check HTTP response status.
         if (!response.ok) {
-            throw new Error(
-                `API request failed with status ${response.status}`
-            );
+            throw new Error(`HTTP Error: ${response.status}`);
         }
 
-        // Convert response into JavaScript object.
         const data = await response.json();
 
-        // Validate API response.
         if (!data || !("meals" in data)) {
             throw new Error("Unexpected API response format.");
         }
 
-        // Store recipe information.
         recipesData = Array.isArray(data.meals) ? data.meals : [];
 
-        // Handle successful search results.
         if (recipesData.length > 0) {
 
             resultsMessage.textContent =
                 `Found ${recipesData.length} recipe(s) for "${searchTerm}".`;
 
-            recipeGrid.innerHTML = `
-                <div class="empty-state">
-                    <h3>API Connection Successful!</h3>
-                    <p>We found ${recipesData.length} matching recipes.</p>
-                    <p>Recipe cards will be displayed in the next stage.</p>
-                </div>
-            `;
-
-            console.log("Recipes retrieved successfully:", recipesData);
+            displayRecipes(recipesData);
 
         } else {
 
             resultsMessage.textContent =
-                `No recipes found for "${searchTerm}". Try another search.`;
+                `No recipes found for "${searchTerm}".`;
 
             recipeGrid.innerHTML = `
                 <div class="empty-state">
@@ -142,13 +126,12 @@ async function searchRecipes(searchTerm) {
                 </div>
             `;
 
-            console.log("No matching recipes found.");
-
         }
+
+        console.log("Recipes retrieved:", recipesData);
 
     } catch (error) {
 
-        // Ignore requests cancelled by a newer search.
         if (error.name === "AbortError") {
             return;
         }
@@ -169,8 +152,7 @@ async function searchRecipes(searchTerm) {
 
     } finally {
 
-        // Clear only the controller belonging to this request.
-        if (currentRequestController && signal === currentRequestController.signal) {
+        if (currentRequestController === controller) {
             currentRequestController = null;
         }
 
@@ -179,11 +161,143 @@ async function searchRecipes(searchTerm) {
 }
 
 
-// ---------- 7. HTML SECURITY HELPER ----------
+// ---------- 7. DISPLAY DYNAMIC RECIPE CARDS ----------
+
+function displayRecipes(recipes) {
+
+    if (!Array.isArray(recipes) || recipes.length === 0) {
+
+        recipeGrid.innerHTML = `
+            <div class="empty-state">
+                No recipes available.
+            </div>
+        `;
+
+        return;
+    }
+
+    recipeGrid.innerHTML = recipes.map(recipe => {
+
+        const id = escapeHTML(recipe.idMeal || "");
+        const name = escapeHTML(recipe.strMeal || "Untitled Recipe");
+        const image = getSafeImageURL(recipe.strMealThumb);
+        const category = escapeHTML(recipe.strCategory || "Uncategorized");
+        const area = escapeHTML(recipe.strArea || "Unknown Cuisine");
+
+        return `
+            <article class="recipe-card" data-id="${id}">
+
+                <img
+                    src="${image}"
+                    alt="${name}"
+                    loading="lazy"
+                >
+
+                <div class="recipe-card-content">
+
+                    <h3>${name}</h3>
+
+                    <p>
+                        <strong>Category:</strong> ${category}
+                    </p>
+
+                    <p>
+                        <strong>Cuisine:</strong> ${area}
+                    </p>
+
+                    <div class="recipe-card-actions">
+
+                        <button
+                            type="button"
+                            class="view-recipe-btn"
+                            data-action="view"
+                            data-id="${id}"
+                        >
+                            View Recipe
+                        </button>
+
+                        <button
+                            type="button"
+                            class="favorite-btn"
+                            data-action="favorite"
+                            data-id="${id}"
+                        >
+                            ♡ Favorite
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+        `;
+
+    }).join("");
+
+}
+
+
+// ---------- 8. HANDLE RECIPE CARD BUTTONS ----------
+
+function handleRecipeCardClick(event) {
+
+    const button = event.target.closest("button[data-action]");
+
+    if (!button || !recipeGrid.contains(button)) {
+        return;
+    }
+
+    const recipeId = button.dataset.id;
+    const action = button.dataset.action;
+
+    if (action === "view") {
+
+        resultsMessage.textContent =
+            "Recipe details will be implemented in Stage 07.";
+
+    }
+
+    if (action === "favorite") {
+
+        resultsMessage.textContent =
+            "Favorites functionality will be implemented in Stage 11.";
+
+    }
+
+    console.log(`Selected action: ${action}, Recipe ID: ${recipeId}`);
+
+}
+
+
+// ---------- 9. VALIDATE RECIPE IMAGE URL ----------
+
+function getSafeImageURL(imageURL) {
+
+    try {
+
+        const url = new URL(imageURL);
+
+        if (
+            url.protocol === "https:" &&
+            url.hostname === "www.themealdb.com"
+        ) {
+            return url.href;
+        }
+
+    } catch (error) {
+        console.warn("Invalid recipe image URL:", imageURL);
+    }
+
+    return "https://placehold.co/600x400?text=Recipe+Image";
+
+}
+
+
+// ---------- 10. HTML SECURITY HELPER ----------
 
 function escapeHTML(value) {
 
-    return String(value).replace(/[&<>"']/g, function (character) {
+    return String(value).replace(/[&<>"']/g, character => {
 
         const entities = {
             "&": "&amp;",
@@ -199,4 +313,5 @@ function escapeHTML(value) {
 
 }
 
-console.log("TheMealDB API integration script loaded.");
+
+console.log("Recipe Finder: Dynamic recipe cards loaded.");
