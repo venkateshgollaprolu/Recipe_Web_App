@@ -831,3 +831,34 @@ footer p {
     padding: 12px;
     font-size: 13px;
 }
+
+/* =========================================
+   STAGE 09 - CUISINE FILTERING
+   ========================================= */
+
+#cuisine-select {
+    min-height: 46px;
+    font-size: 14px;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+#cuisine-select:hover {
+    border-color: var(--primary);
+}
+
+#cuisine-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(36, 122, 80, 0.12);
+}
+
+#cuisine-select option {
+    padding: 10px;
+    background: white;
+    color: var(--text);
+}
+
+@media (max-width: 600px) {
+    #cuisine-select {
+        width: 100%;
+    }
+}
