@@ -1,7 +1,7 @@
 
 /* =========================================
    RECIPE FINDER - JAVASCRIPT
-   Stage 06: Dynamic Recipe Cards
+   Stage 07: Recipe Details Modal
    ========================================= */
 
 // ---------- 1. API CONFIGURATION ----------
@@ -16,6 +16,10 @@ const searchInput = document.getElementById("search-input");
 const resultsMessage = document.getElementById("results-message");
 const recipeGrid = document.getElementById("recipe-grid");
 
+const recipeModal = document.getElementById("recipe-modal");
+const modalClose = document.getElementById("modal-close");
+const recipeDetails = document.getElementById("recipe-details");
+
 
 // ---------- 3. APPLICATION DATA ----------
 
@@ -27,7 +31,15 @@ let currentRequestController = null;
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    if (!searchForm || !searchInput || !resultsMessage || !recipeGrid) {
+    if (
+        !searchForm ||
+        !searchInput ||
+        !resultsMessage ||
+        !recipeGrid ||
+        !recipeModal ||
+        !modalClose ||
+        !recipeDetails
+    ) {
         console.error("Recipe Finder: Required HTML elements are missing.");
         return;
     }
@@ -38,6 +50,23 @@ document.addEventListener("DOMContentLoaded", () => {
     searchForm.addEventListener("submit", handleSearch);
 
     recipeGrid.addEventListener("click", handleRecipeCardClick);
+
+    modalClose.addEventListener("click", closeRecipeModal);
+
+    recipeModal.addEventListener("click", (event) => {
+        if (event.target === recipeModal) {
+            closeRecipeModal();
+        }
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Escape" &&
+            recipeModal.classList.contains("show")
+        ) {
+            closeRecipeModal();
+        }
+    });
 
     console.log("Recipe Finder initialized successfully.");
 
@@ -161,7 +190,7 @@ async function searchRecipes(searchTerm) {
 }
 
 
-// ---------- 7. DISPLAY DYNAMIC RECIPE CARDS ----------
+// ---------- 7. DISPLAY RECIPE CARDS ----------
 
 function displayRecipes(recipes) {
 
@@ -187,23 +216,15 @@ function displayRecipes(recipes) {
         return `
             <article class="recipe-card" data-id="${id}">
 
-                <img
-                    src="${image}"
-                    alt="${name}"
-                    loading="lazy"
-                >
+                <img src="${image}" alt="${name}" loading="lazy">
 
                 <div class="recipe-card-content">
 
                     <h3>${name}</h3>
 
-                    <p>
-                        <strong>Category:</strong> ${category}
-                    </p>
+                    <p><strong>Category:</strong> ${category}</p>
 
-                    <p>
-                        <strong>Cuisine:</strong> ${area}
-                    </p>
+                    <p><strong>Cuisine:</strong> ${area}</p>
 
                     <div class="recipe-card-actions">
 
@@ -251,25 +272,160 @@ function handleRecipeCardClick(event) {
     const action = button.dataset.action;
 
     if (action === "view") {
-
-        resultsMessage.textContent =
-            "Recipe details will be implemented in Stage 07.";
-
+        openRecipeDetails(recipeId);
     }
 
     if (action === "favorite") {
-
         resultsMessage.textContent =
             "Favorites functionality will be implemented in Stage 11.";
-
     }
-
-    console.log(`Selected action: ${action}, Recipe ID: ${recipeId}`);
 
 }
 
 
-// ---------- 9. VALIDATE RECIPE IMAGE URL ----------
+// ---------- 9. OPEN RECIPE DETAILS ----------
+
+function openRecipeDetails(recipeId) {
+
+    const recipe = recipesData.find(
+        item => item.idMeal === recipeId
+    );
+
+    if (!recipe) {
+        console.error("Recipe details not found:", recipeId);
+        return;
+    }
+
+    // Extract available ingredients and measurements.
+    const ingredients = [];
+
+    for (let i = 1; i <= 20; i++) {
+
+        const ingredient = recipe[`strIngredient${i}`]?.trim();
+        const measure = recipe[`strMeasure${i}`]?.trim();
+
+        if (ingredient) {
+            ingredients.push({
+                ingredient,
+                measure: measure || ""
+            });
+        }
+
+    }
+
+    // Generate ingredient list.
+    const ingredientHTML = ingredients.length > 0
+        ? ingredients.map(item => `
+            <li>
+                <strong>${escapeHTML(item.measure)}</strong>
+                ${escapeHTML(item.ingredient)}
+            </li>
+        `).join("")
+        : "<li>Ingredient information is unavailable.</li>";
+
+    // Format cooking instructions.
+    const instructions = (recipe.strInstructions || "")
+        .trim()
+        .split(/\r?\n/)
+        .filter(step => step.trim());
+
+    const instructionHTML = instructions.length > 0
+        ? instructions.map((step, index) => `
+            <p class="instruction-step">
+                <strong>Step ${index + 1}:</strong>
+                ${escapeHTML(step)}
+            </p>
+        `).join("")
+        : "<p>Cooking instructions are unavailable.</p>";
+
+    const image = getSafeImageURL(recipe.strMealThumb);
+
+    const sourceLink = getSafeExternalURL(recipe.strSource);
+    const youtubeLink = getSafeExternalURL(recipe.strYoutube);
+
+    recipeDetails.innerHTML = `
+
+        <div class="recipe-detail-content">
+
+            <img
+                src="${image}"
+                alt="${escapeHTML(recipe.strMeal)}"
+                class="detail-image"
+            >
+
+            <h2>${escapeHTML(recipe.strMeal)}</h2>
+
+            <div class="recipe-meta">
+
+                <span>
+                    Category: ${escapeHTML(recipe.strCategory || "N/A")}
+                </span>
+
+                <span>
+                    Cuisine: ${escapeHTML(recipe.strArea || "N/A")}
+                </span>
+
+            </div>
+
+            <section class="detail-section">
+
+                <h3>🥗 Ingredients & Measurements</h3>
+
+                <ul class="ingredient-list">
+                    ${ingredientHTML}
+                </ul>
+
+            </section>
+
+            <section class="detail-section">
+
+                <h3>👨‍🍳 Cooking Instructions</h3>
+
+                <div class="instructions-list">
+                    ${instructionHTML}
+                </div>
+
+            </section>
+
+            <div class="recipe-external-links">
+
+                ${sourceLink ? `
+                    <a href="${sourceLink}" target="_blank"
+                       rel="noopener noreferrer">
+                        View Original Recipe
+                    </a>
+                ` : ""}
+
+                ${youtubeLink ? `
+                    <a href="${youtubeLink}" target="_blank"
+                       rel="noopener noreferrer">
+                        Watch YouTube Tutorial
+                    </a>
+                ` : ""}
+
+            </div>
+
+        </div>
+
+    `;
+
+    recipeModal.classList.add("show");
+    document.body.style.overflow = "hidden";
+
+}
+
+
+// ---------- 10. CLOSE RECIPE MODAL ----------
+
+function closeRecipeModal() {
+
+    recipeModal.classList.remove("show");
+    document.body.style.overflow = "";
+
+}
+
+
+// ---------- 11. VALIDATE IMAGE URL ----------
 
 function getSafeImageURL(imageURL) {
 
@@ -293,7 +449,32 @@ function getSafeImageURL(imageURL) {
 }
 
 
-// ---------- 10. HTML SECURITY HELPER ----------
+// ---------- 12. VALIDATE EXTERNAL LINKS ----------
+
+function getSafeExternalURL(link) {
+
+    if (!link) {
+        return "";
+    }
+
+    try {
+
+        const url = new URL(link);
+
+        if (url.protocol === "https:" || url.protocol === "http:") {
+            return url.href;
+        }
+
+    } catch (error) {
+        console.warn("Invalid external link:", link);
+    }
+
+    return "";
+
+}
+
+
+// ---------- 13. HTML SECURITY HELPER ----------
 
 function escapeHTML(value) {
 
@@ -314,4 +495,4 @@ function escapeHTML(value) {
 }
 
 
-console.log("Recipe Finder: Dynamic recipe cards loaded.");
+console.log("Recipe Finder: Recipe details functionality loaded.");
